@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { getAdminNotificationHTML, getCustomerConfirmationHTML } from '../../../lib/email/templates';
+import { upsertCustomerFromBooking } from '../../../lib/customers';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -47,6 +48,11 @@ export async function POST(request: Request) {
     if (insertError) {
       console.error('Error inserting appointment:', insertError);
       return NextResponse.json({ error: 'Failed to create booking.' }, { status: 500 });
+    }
+
+    // Add to the WhatsApp broadcast list (best-effort, never blocks the booking).
+    if (phone) {
+      await upsertCustomerFromBooking(customer_name, phone);
     }
 
     // --- Start: Robust Email Sending ---

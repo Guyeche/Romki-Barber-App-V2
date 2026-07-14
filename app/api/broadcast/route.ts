@@ -136,6 +136,33 @@ export async function GET(request: Request) {
   return NextResponse.json({ status, total: recipients.length, sent, failed: errors.length });
 }
 
+// Admin master switch: { enabled: boolean } -> flip broadcast_enabled.
+export async function PUT(request: Request) {
+  const session = cookies().get('admin_session');
+  if (session?.value !== 'true') {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const { enabled } = await request.json();
+    if (typeof enabled !== 'boolean') {
+      return NextResponse.json({ error: 'Missing enabled boolean' }, { status: 400 });
+    }
+
+    const { error } = await supabase
+      .from('app_settings')
+      .upsert({ key: 'broadcast_enabled', value: enabled });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ success: true, enabled });
+  } catch (e) {
+    console.error('Error toggling broadcast:', e);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
 // Admin test-send: { phone } -> send the real template to that single number.
 export async function POST(request: Request) {
   const session = cookies().get('admin_session');

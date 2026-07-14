@@ -11,6 +11,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { formatIsraeliDate } from '../lib/date-utils'
 import { isSlotBlocked } from '../lib/blocks'
+import { normalizeIsraeliPhone } from '../lib/phone'
+import { upsertCustomerFromBooking } from '../lib/customers'
 
 // --- INTERFACES & SCHEMAS ---
 
@@ -20,6 +22,7 @@ interface AppointmentFormState {
   errors?: {
     name?: string[];
     email?: string[];
+    phone?: string[];
     service?: string[];
     date?: string[];
     time?: string[];
@@ -29,6 +32,7 @@ interface AppointmentFormState {
 const schema = z.object({
   name: z.string().min(1, { message: 'Name is required' }),
   email: z.string().email({ message: 'Invalid email address' }),
+  phone: z.string().refine(v => normalizeIsraeliPhone(v) !== null, { message: 'Invalid phone number' }),
   service: z.string(),
   date: z.string().min(1, { message: 'Date is required' }),
   time: z.string().min(1, { message: 'Time is required' }),
@@ -113,6 +117,7 @@ export async function bookAppointment(prevState: AppointmentFormState | undefine
   const validatedFields = schema.safeParse({
     name: formData.get('name'),
     email: formData.get('email'),
+    phone: formData.get('phone'),
     service: formData.get('service'),
     date: formData.get('date'),
     time: formData.get('time'),
@@ -125,7 +130,7 @@ export async function bookAppointment(prevState: AppointmentFormState | undefine
     }
   }
 
-  const { name, email, date, time, service } = validatedFields.data;
+  const { name, email, phone, date, time, service } = validatedFields.data;
   
   // Use the email from .env
   const adminEmail = process.env.BARBER_ADMIN_EMAIL;
@@ -190,12 +195,13 @@ export async function bookAppointment(prevState: AppointmentFormState | undefine
     const { data: newAppointment, error: insertError } = await supabase
       .from('appointments')
       .insert([{
-        customer_name: name, 
+        customer_name: name,
         email: email,
+        phone: normalizeIsraeliPhone(phone),
         date: date,
         time: time,
         service: service,
-        status: 'confirmed' 
+        status: 'confirmed'
       }])
       .select('id, customer_name, email, date, time, service')
       .single();
@@ -209,6 +215,9 @@ export async function bookAppointment(prevState: AppointmentFormState | undefine
     }
     
     newAppointmentId = newAppointment.id;
+
+    // Add to the WhatsApp broadcast list (best-effort, never blocks the booking).
+    await upsertCustomerFromBooking(name, phone);
 
     // 4. Send emails
     try {

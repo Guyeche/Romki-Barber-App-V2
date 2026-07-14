@@ -32,16 +32,18 @@ function SubmitButton() {
 export default function BookingPage() {
   const [state, formAction] = useFormState(bookAppointment, initialState)
   const [dateTime, setDateTime] = useState<{ date?: Date; time?: string }>({ date: undefined, time: undefined });
-  const [formData, setFormData] = useState({ name: '', email: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
   const t = useTranslations('booking')
 
   useEffect(() => {
     const savedName = localStorage.getItem('barber_app_name');
     const savedEmail = localStorage.getItem('barber_app_email');
-    if (savedName || savedEmail) {
+    const savedPhone = localStorage.getItem('barber_app_phone');
+    if (savedName || savedEmail || savedPhone) {
       setFormData({
         name: savedName || '',
-        email: savedEmail || ''
+        email: savedEmail || '',
+        phone: savedPhone || ''
       });
     }
   }, []);
@@ -49,9 +51,11 @@ export default function BookingPage() {
   const handleSubmit = (payload: FormData) => {
     const name = payload.get('name') as string;
     const email = payload.get('email') as string;
+    const phone = payload.get('phone') as string;
 
     if (name) localStorage.setItem('barber_app_name', name);
     if (email) localStorage.setItem('barber_app_email', email);
+    if (phone) localStorage.setItem('barber_app_phone', phone);
 
     formAction(payload);
   };
@@ -93,6 +97,20 @@ export default function BookingPage() {
                 id="email"
                 required
                 value={formData.email}
+                onChange={handleInputChange}
+                className={inputClasses}
+              />
+            </div>
+            <div>
+              <label htmlFor="phone" className={labelClasses}>{t('yourPhone')}</label>
+              <input
+                type="tel"
+                name="phone"
+                id="phone"
+                required
+                inputMode="tel"
+                placeholder="052-1234567"
+                value={formData.phone}
                 onChange={handleInputChange}
                 className={inputClasses}
               />
