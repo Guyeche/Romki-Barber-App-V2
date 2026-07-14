@@ -18,6 +18,17 @@ Go to **Settings** -> **Environment Variables** in your Vercel Project Dashboard
 | `GOOGLE_CLIENT_EMAIL` | Service Account Email from Google Cloud |
 | `GOOGLE_PRIVATE_KEY` | **Crucial:** Copy the entire key including `-----BEGIN...` and `...END-----`. |
 
+## 📣 WhatsApp Broadcast Variables (required for the weekly broadcast only)
+
+See [WHATSAPP_SETUP.md](WHATSAPP_SETUP.md) for how to obtain each one.
+
+| Variable Name | Description |
+| :--- | :--- |
+| `WHATSAPP_TOKEN` | Permanent system-user token from Meta Business Settings |
+| `WHATSAPP_PHONE_NUMBER_ID` | The Cloud API phone-number ID of the dedicated broadcast number |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Random string you invent; must match the webhook config in the Meta app dashboard |
+| `CRON_SECRET` | Random string; Vercel sends it automatically with cron requests to `/api/broadcast` |
+
 ---
 
 ## 🎨 Optional Variables (Background Images)
