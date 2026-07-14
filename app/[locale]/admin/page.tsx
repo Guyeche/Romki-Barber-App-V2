@@ -57,6 +57,9 @@ export default async function AdminPage() {
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-cream">{t('dashboard')}</h1>
           <div className="flex items-center space-x-4 rtl:space-x-reverse">
             <BlockNowButton todayEnd={todayEnd} todayDate={todayDate} />
+            <Link href="/admin/broadcast" className="px-3 py-2 text-sm font-medium text-gold hover:text-gold-bright transition-colors">
+              {t('broadcast.nav')}
+            </Link>
             <Link href="/admin/time-off" className="px-3 py-2 text-sm font-medium text-gold hover:text-gold-bright transition-colors">
               {t('timeOff.nav')}
             </Link>
