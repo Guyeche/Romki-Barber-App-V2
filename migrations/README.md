@@ -18,6 +18,7 @@ database — production — so anything run here affects real customer bookings 
 | 3 | `settings_migration.sql` | `app_settings` key/value table + RLS; seeds `booking_window_days = 14`. | ✅ 2026-01-14 |
 | 4 | `blocks_migration.sql` | `schedule_blocks` table (recurring + one-off breaks) + indexes + RLS. | ✅ 2026-07-06 |
 | 5 | `appointments_unique_constraint_migration.sql` | Adds the `UNIQUE (date, time)` constraint that `schema.sql` declared but the live DB never actually had. | ✅ 2026-07-14 |
+| 6 | `whatsapp_broadcast_migration.sql` | `customers` (broadcast list) + `broadcast_runs` (send history) tables, server-only RLS; seeds `broadcast_enabled=false` + `broadcast_template_name`. | ⬜ not yet |
 
 ### Why #5 exists
 
