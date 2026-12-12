@@ -57,7 +57,8 @@ A short "Ubuntu copy" section in `README.md` documents this table.
 
 ## 4. Verification
 
-- On Ubuntu: `git -C ~/dev/romki-barber-app status` is clean on `main`.
+- On Ubuntu: `git -C ~/dev/romki-barber-app status --short` shows no modified tracked files on
+  `main` (only the same `??` untracked entries the PC shows).
 - File counts of each synced path match between PC and Ubuntu.
 - `npm run build` succeeds on Ubuntu.
 
