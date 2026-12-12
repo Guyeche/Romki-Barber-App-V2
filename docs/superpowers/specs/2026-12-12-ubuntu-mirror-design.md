@@ -20,7 +20,10 @@ Have a working copy of this app on **ai-ubuntu-lp** (`guya@192.168.50.20`) under
   on ai-ubuntu-lp. Auth uses the `gh` login already on that host (account Guyeche).
 - Push the local-only branch `feature/whatsapp-broadcast` to `origin` so Ubuntu can check it out.
   `claude/adoring-taussig-94b360` is a worktree leftover and is not pushed.
-- On Ubuntu run `npm ci` (Linux-native `node_modules`; the Windows one is never copied).
+- On Ubuntu run `npx -y npm@11 ci` (Linux-native `node_modules`; the Windows one is never copied).
+  Ubuntu's npm 10.9 rejects this lockfile; npm 11 (as on the PC) accepts it.
+- `barberlaki-landing-lux/` was an unused April 2026 prototype whose GitHub repo no longer
+  existed; it was deleted on 2026-12-12 instead of synced.
 
 ## 2. Local-file sync: `scripts/sync-local.ps1`
 
@@ -34,7 +37,7 @@ Usage, always from the PC repo root:
 - Transport: Windows built-in `tar` piped through `ssh`, using key
   `C:\Users\GuyAvitan\.ssh\homelab_ed25519`. No new tools on either machine.
 - Paths synced (only those that exist on the source side):
-  `.env`, `photos/`, `barberlaki-landing-lux/`, `.claude/skills/`, `.claude/.agents/`,
+  `.env`, `photos/`, `.claude/skills/`, `.claude/.agents/`,
   `.claude/skills-lock.json`.
 - Never synced: `node_modules/`, `.next/`, `tsconfig.tsbuildinfo`, `.claude/worktrees/`,
   `.claude/settings.local.json` (machine-specific).
@@ -50,8 +53,8 @@ Usage, always from the PC repo root:
 | Changed | Action |
 |---|---|
 | Code (tracked files) | commit + `git push` on the machine you edited; `git pull` on the other |
-| `.env`, photos, landing, skills | `.\scripts\sync-local.ps1 push` or `pull` on the PC |
-| `package-lock.json` after a pull | `npm ci` on that machine |
+| `.env`, photos, skills | `.\scripts\sync-local.ps1 push` or `pull` on the PC |
+| `package-lock.json` after a pull | `npm ci` (PC) / `npx -y npm@11 ci` (Ubuntu: npm 10 rejects the lockfile) |
 
 A short "Ubuntu copy" section in `README.md` documents this table.
 

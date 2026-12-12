@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Ubuntu copy (ai-ubuntu-lp)
+
+A working copy lives at `~/dev/romki-barber-app` on ai-ubuntu-lp.
+
+| Changed | Do |
+|---|---|
+| Code | commit + `git push` where you edited, `git pull` on the other machine |
+| `.env`, `photos/`, `.claude` skills | on the PC: `.\scripts\sync-local.ps1 push` (PC → Ubuntu) or `pull` (Ubuntu → PC) |
+| `package-lock.json` after a pull | PC: `npm ci`. Ubuntu: `npx -y npm@11 ci` (Ubuntu's npm 10 rejects this lockfile) |
+
+Deletions are not synced by the script — remove stale files on the other side by hand.
